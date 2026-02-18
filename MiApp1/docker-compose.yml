@@ -1,0 +1,51 @@
+version: '3.9'
+
+services:
+
+  web:
+    build: .
+    container_name: practica_php83
+    ports:
+      - "${APACHE_PORT}:80"
+    volumes:
+      - ./src:/var/www/html
+    env_file:
+      - .env
+    depends_on:
+      - db
+    networks:
+      - red_practica
+
+  db:
+    image: mariadb:10.11
+    container_name: practica_mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - datos_db:/var/lib/mysql
+      - ./scriptDB:/docker-entrypoint-initdb.d
+    networks:
+      - red_practica
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: practica_phpmyadmin
+    ports:
+      - "${PHPMYADMIN_PORT}:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      - db
+    networks:
+      - red_practica
+
+volumes:
+  datos_db:
+
+networks:
+  red_practica:

@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+
+  web:
+    build: .
+    container_name: php83_apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - appnet
+
+  db:
+    image: mariadb:10.11
+    container_name: mariadb_server
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: miapp
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./scriptDB:/docker-entrypoint-initdb.d
+    networks:
+      - appnet
+
+volumes:
+  db_data:
+
+networks:
+  appnet:
